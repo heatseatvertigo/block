@@ -9,7 +9,7 @@ android {
     defaultConfig {
         applicationId "com.focusblock.app"
         minSdk 23
-        targetSdk 35npx skills add pbakaus/impeccable
+        targetSdk 35
         versionCode 1
         versionName "1.0"
     }
