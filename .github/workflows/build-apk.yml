@@ -38,7 +38,22 @@ jobs:
           gradle-version: "8.7"
 
       - name: Build APK
-        run: gradle assembleDebug --stacktrace --no-daemon
+        run: |
+          set +e
+          gradle assembleDebug --stacktrace --no-daemon 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            {
+              echo "### Gradle build failed"
+              echo
+              echo '```text'
+              tail -n 80 build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            message=$(tail -n 20 build.log | sed 's/%/%25/g; s/\r/%0D/g; s/$/%0A/g' | tr -d '\n')
+            printf "::error::%s" "$message"
+            exit "$status"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
